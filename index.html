@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Do You Know Me? — sharp, quirky couple quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #12100e;
+  background-image: radial-gradient(circle at 15% 30%, rgba(235, 200, 120, 0.05) 0%, #12100e 80%);
+  font-family: 'Inter', sans-serif;
+  color: #f3efe7;
+  line-height: 1.4;
+  padding: 0 20px 70px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  animation: fadeSlide 0.3s ease;
+}
+
+.screen.active {
+  display: flex;
+}
+
+@keyframes fadeSlide {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* TYPOGRAPHY */
+.logo-sm {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #e0bc6c;
+  margin-bottom: 24px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+h1, h2 {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 42px;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+
+h1 i {
+  color: #e0bc6c;
+  font-style: italic;
+}
+
+h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+  font-weight: 400;
+}
+
+.sub {
+  font-size: 14px;
+  color: #b7aea0;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+/* cards & inputs */
+.card {
+  background: #1e1b17;
+  border-radius: 28px;
+  padding: 24px;
+  border: 1px solid rgba(224, 188, 108, 0.18);
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #e0bc6c;
+  display: block;
+  margin-bottom: 12px;
+}
+
+input {
+  width: 100%;
+  background: #2a2621;
+  border: 1px solid #3a342c;
+  border-radius: 60px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-family: 'Inter', sans-serif;
+  color: #f3efe7;
+  outline: none;
+  transition: all 0.2s;
+}
+
+input:focus {
+  border-color: #e0bc6c;
+}
+
+.cat-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.cat-chip {
+  background: #2a2621;
+  border: 1px solid #3a342c;
+  border-radius: 60px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s;
+  color: #d9cebc;
+}
+
+.cat-chip.active {
+  background: #e0bc6c;
+  color: #12100e;
+  border-color: #e0bc6c;
+}
+
+.cat-chip.adult {
+  border-color: #bf7b6e;
+}
+.cat-chip.adult.active {
+  background: #bf7b6e;
+  border-color: #bf7b6e;
+  color: white;
+}
+
+.count-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.count-pill {
+  background: #2a2621;
+  border: 1px solid #3a342c;
+  border-radius: 40px;
+  padding: 8px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.count-pill.active {
+  background: #e0bc6c;
+  color: #12100e;
+  border-color: #e0bc6c;
+}
+
+/* buttons */
+.btn {
+  border: none;
+  background: none;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  padding: 14px 26px;
+  border-radius: 60px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.2s;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-primary {
+  background: #e0bc6c;
+  color: #12100e;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.btn-primary:hover {
+  background: #efce8c;
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid #4a4238;
+  color: #e2d6c4;
+  margin-top: 12px;
+}
+.btn-outline:hover {
+  border-color: #e0bc6c;
+  color: #e0bc6c;
+}
+
+/* question / options */
+.progress-bar {
+  height: 4px;
+  background: #2a2621;
+  border-radius: 4px;
+  margin-bottom: 28px;
+}
+.progress-fill {
+  height: 4px;
+  background: #e0bc6c;
+  width: 0%;
+  border-radius: 4px;
+  transition: width 0.25s ease;
+}
+
+.question-text {
+  font-family: 'Instrument Serif', serif;
+  font-size: 26px;
+  line-height: 1.3;
+  margin-bottom: 32px;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.opt {
+  background: #1e1b17;
+  border: 1px solid #2e2a24;
+  border-radius: 20px;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  color: #f3efe7;
+}
+
+.opt:hover {
+  background: #2a2621;
+  border-color: #e0bc6c;
+}
+
+.opt.selected {
+  border-color: #e0bc6c;
+  background: rgba(224, 188, 108, 0.1);
+  color: #e0bc6c;
+}
+
+.opt.correct {
+  border-color: #9bc2a3;
+  background: rgba(155, 194, 163, 0.12);
+  color: #b3e0bf;
+}
+
+.opt.wrong {
+  border-color: #c47a6b;
+  background: rgba(196, 122, 107, 0.1);
+  color: #e2a091;
+}
+
+.opt-letter {
+  font-weight: 700;
+  font-size: 14px;
+  color: #b7aea0;
+  min-width: 24px;
+}
+
+.nav-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 24px 0 12px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  background: #3a342c;
+  border-radius: 10px;
+  transition: 0.2s;
+}
+.dot.active {
+  width: 22px;
+  background: #e0bc6c;
+}
+.dot.done {
+  background: #e0bc6c;
+  opacity: 0.5;
+}
+
+.skip-link {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #9b907f;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
+}
+.skip-link:hover {
+  color: #e0bc6c;
+}
+
+/* share */
+.share-box {
+  background: #2a2621;
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 12px;
+  font-family: monospace;
+  word-break: break-all;
+  margin-bottom: 12px;
+  color: #cbc3b2;
+}
+.copy-btn {
+  background: #e0bc6c;
+  border: none;
+  border-radius: 40px;
+  padding: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+}
+
+/* result */
+.result-circle {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 24px;
+}
+.score-badge {
+  background: #2a2621;
+  padding: 20px 32px;
+  border-radius: 120px;
+  text-align: center;
+  border: 1px solid #e0bc6c30;
+}
+.score-badge .big {
+  font-size: 48px;
+  font-weight: 800;
+  font-family: 'Instrument Serif', serif;
+  color: #e0bc6c;
+  line-height: 1;
+}
+.breakdown-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #2e2a24;
+}
+.breakdown-item:last-child {
+  border: none;
+}
+.bk-q {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.bk-answer {
+  font-size: 13px;
+  color: #e0bc6c;
+}
+.bk-miss {
+  font-size: 12px;
+  color: #b7aea0;
+  margin-top: 4px;
+}
+
+.taker-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  background: #e0bc6c20;
+  border-radius: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  border: 1px solid #e0bc6c;
+  color: #e0bc6c;
+}
+
+@media (max-width: 480px) {
+  .question-text {
+    font-size: 22px;
+  }
+  .card {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="screen active">
+  <div style="margin-top: 40px;" class="logo-sm">✦ KNOW ME ✦</div>
+  <h1>Do you really <i>get</i> me?</h1>
+  <div class="sub">Quick, sharp questions. No fluff. Build a quiz about you — then send it.</div>
+  <div style="margin: 32px 0 16px;">
+    <button class="btn btn-primary" onclick="showCreatorSetup()">✧ Create my quiz ✧</button>
+    <p style="font-size: 13px; color:#9b907f; margin-top: 24px; text-align: center;">Already have a link? Open it — it loads instantly ✨</p>
+  </div>
+</div>
+
+<!-- CREATOR SETUP (choose cats & count) -->
+<div id="setupScreen" class="screen">
+  <div class="logo-sm">✧ SETUP ✧</div>
+  <h2>Your quiz, your vibe</h2>
+  <div class="card" style="margin-top: 8px;">
+    <label>Your name</label>
+    <input type="text" id="creatorNameInput" placeholder="e.g., Eric, Babe, Tolu" maxlength="24">
+  </div>
+  <div class="card">
+    <label>Question flavors (pick at least 2)</label>
+    <div class="cat-buttons" id="catContainer">
+      <!-- dynamic from js but we preset -->
+    </div>
+  </div>
+  <div class="card">
+    <label>How many questions?</label>
+    <div class="count-row" id="countGroup"></div>
+  </div>
+  <button class="btn btn-primary" onclick="startCreatingQuiz()">Next → answer your truths</button>
+  <button class="btn btn-outline" onclick="goHome()">← back</button>
+</div>
+
+<!-- CREATOR QUESTION FLOW -->
+<div id="creatorQuizScreen" class="screen">
+  <div class="logo-sm" id="creatorCounter">question 1 / 0</div>
+  <div class="progress-bar"><div class="progress-fill" id="creatorProgress"></div></div>
+  <div class="question-text" id="creatorQuestion"></div>
+  <div class="options" id="creatorOptions"></div>
+  <div class="nav-dots" id="creatorDots"></div>
+  <button class="skip-link" onclick="skipCreatorQuestion()">↺ skip this question</button>
+</div>
+
+<!-- SHARE SCREEN -->
+<div id="shareScreen" class="screen">
+  <div class="logo-sm">🎉 ready!</div>
+  <h2>Send this link</h2>
+  <div class="card">
+    <div class="share-box" id="shareLinkBox"></div>
+    <button class="copy-btn" id="copyShareBtn">📋 Copy link</button>
+  </div>
+  <div class="card">
+    <label>📌 Your answers (preview)</label>
+    <div id="answersPreview" style="font-size: 13px; display: flex; flex-direction: column; gap: 12px;"></div>
+  </div>
+  <button class="btn btn-outline" onclick="resetAndReanswer()">✏️ Re-answer questions</button>
+  <button class="btn btn-outline" onclick="goHome()">🏠 home</button>
+</div>
+
+<!-- TAKER LANDING (show quiz intro) -->
+<div id="takerLanding" class="screen">
+  <div class="logo-sm">✦ QUIZ FOR YOU ✦</div>
+  <h1>How well do you know <span id="targetNameLand">them</span>?</h1>
+  <div class="sub" id="takerLandSub"></div>
+  <button class="btn btn-primary" onclick="startTakerFlow()">I'm ready → prove it</button>
+</div>
+
+<!-- TAKER QUESTIONS -->
+<div id="takerQuizScreen" class="screen">
+  <div class="taker-header">
+    <div class="avatar" id="takerAvatar">??</div>
+    <div><strong id="takerQuizName"></strong><br><span style="font-size: 12px; color:#b7aea0;">pick what they'd say</span></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="takerProgress"></div></div>
+  <div class="question-text" id="takerQuestion"></div>
+  <div class="options" id="takerOptions"></div>
+  <div class="nav-dots" id="takerDots"></div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="resultsScreen" class="screen">
+  <div class="logo-sm">✨ SCORE ✨</div>
+  <div class="result-circle">
+    <div class="score-badge">
+      <div class="big" id="finalScore">0/0</div>
+      <div style="font-size: 13px;">you know them?</div>
+    </div>
+  </div>
+  <div id="breakdownList" class="card" style="max-height: 380px; overflow-y: auto;"></div>
+  <button class="btn btn-primary" id="shareResultBtn">📤 Share score</button>
+  <button class="btn btn-outline" onclick="location.reload()">🏠 New quiz</button>
+</div>
+
+</div>
+
+<script>
+// --------------------------------------------------------------
+//  SHARP & QUIRKY QUESTION LIBRARY (handpicked, crisp)
+// --------------------------------------------------------------
+const QUESTION_BANK = [
+  // deep & personal sharp
+  { id: 1, cat: "deep", q: "Does Eric want her partner to be the hottest or the smartest?", o: ["Hottest", "Smartest"] },
+  { id: 2, cat: "deep", q: "Who would I rather meet for dinner?", o: ["Jensen Huang", "Mary Kay", "Apostle Paul", "Donald Trump"] },
+  { id: 3, cat: "deep", q: "What scares me more: losing ambition or losing tenderness?", o: ["Losing ambition", "Losing tenderness", "Both equally", "Neither — I'm solid"] },
+  { id: 4, cat: "deep", q: "My biggest secret strength?", o: ["I notice everything", "I forgive but never forget", "I can charm a room", "I'm brutally honest with myself"] },
+  { id: 5, cat: "deep", q: "When I'm sad, I mostly want:", o: ["Silence & space", "A tight hug", "Someone to make me laugh", "Distraction — TV or game"] },
+  { id: 6, cat: "deep", q: "Honestly, do I think I'm hard to love?", o: ["Yeah sometimes", "No, I'm pretty easy", "I don't know", "Only when I'm stressed"] },
+  // Daily / Habits (crisp)
+  { id: 7, cat: "habit", q: "My go-to lazy Sunday outfit?", o: ["Sweats & hoodie", "Pajamas all day", "Jeans but messy bun", "Literally just boxers"] },
+  { id: 8, cat: "habit", q: "How do I take my coffee/tea?", o: ["Black, no sugar", "Milk and sweet", "I don't drink either", "Fancy oat milk latte"] },
+  { id: 9, cat: "habit", q: "My toxic trait?", o: ["Overthinking texts", "Ghosting when overwhelmed", "Procrastinating till 2am", "Being right too much"] },
+  { id: 10, cat: "habit", q: "What's always in my fridge?", o: ["Hot sauce", "Cheese", "Leftovers from 3 days ago", "Nothing, I'm empty"] },
+  // Quirky / hypothetical (sharp)
+  { id: 11, cat: "quirky", q: "If I had a talk show, my signature move would be:", o: ["Uncomfortable silence", "Unexpected dance break", "Deep personal question", "Weird prop"] },
+  { id: 12, cat: "quirky", q: "Pick a superpower: fly or read minds?", o: ["Fly", "Read minds", "Neither (invisibility)", "Both obviously"] },
+  { id: 13, cat: "quirky", q: "Desert island luxury item?", o: ["Sunscreen", "A notebook", "My playlist offline", "A knife"] },
+  { id: 14, cat: "quirky", q: "My spirit animal is honestly:", o: ["Cat", "Wolf", "Octopus", "Golden retriever"] },
+  // romance & love (short)
+  { id: 15, cat: "romance", q: "My love language: most want to receive?", o: ["Words of affirmation", "Physical touch", "Acts of service", "Quality time"] },
+  { id: 16, cat: "romance", q: "Biggest relationship green flag?", o: ["Makes me laugh", "Remembers small things", "Emotionally mature", "Good listener"] },
+  { id: 17, cat: "romance", q: "How do I say 'I love you' without saying it?", o: ["Making you food", "Random forehead kiss", "Sending memes", "Asking about your day"] },
+  { id: 18, cat: "romance", q: "What makes me feel most secure?", o: ["Consistency", "Jealousy (means they care)", "Independence together", "Future plans"] },
+  // Adult/intimate (direct, not overly verbose)
+  { id: 19, cat: "adult", q: "In bed, which matters more?", o: ["Enthusiasm", "Technique", "Connection", "Humor"] },
+  { id: 20, cat: "adult", q: "Turn on: confidence or mystery?", o: ["Confidence", "Mystery", "Both, dangerous mix", "Kindness first"] },
+  { id: 21, cat: "adult", q: "After intimacy, I want:", o: ["Cuddle & talk", "Snack & pass out", "Shower & space", "Play music and laugh"] },
+  { id: 22, cat: "adult", q: "What's my view on trying new things together?", o: ["Always curious", "Shy but open", "Only if you lead", "Let's keep it classic"] },
+  // Niche/opinion
+  { id: 23, cat: "niche", q: "Who'd I rather have a beer with?", o: ["Kendrick Lamar", "Rihanna", "Elon Musk", "Your mom (jk)"] },
+  { id: 24, cat: "niche", q: "My hot take: money or time?", o: ["Time, always", "Money, then time", "Balance", "Money buys time anyway"] },
+  { id: 25, cat: "niche", q: "Best decade for music?", o: ["70s", "90s", "2000s", "Now"] },
+  { id: 26, cat: "niche", q: "Social media: do I post or lurk?", o: ["Lurk 90%", "Post stories only", "Post deep thoughts rarely", "Overshare then delete"] },
+  // extra quirky + couple stuff
+  { id: 27, cat: "quirky", q: "What's my karaoke go-to?", o: ["90s R&B slow jam", "Screaming rock anthem", "Afrobeats hit", "No way, I'm not singing"] },
+  { id: 28, cat: "deep", q: "What am I most insecure about?", o: ["My body", "My career path", "Being boring", "Not being loved back"] },
+  { id: 29, cat: "adult", q: "Foreplay mood: slow & teasing or straight to it?", o: ["Slow & teasing", "Straight to it", "Depends on the day", "Both in one night"] },
+  { id: 30, cat: "romance", q: "How often do I think about us randomly?", o: ["Multiple times a day", "Once a day", "When something reminds me", "All the time, lowkey"] },
+  { id: 31, cat: "habit", q: "How do I act when I'm hangry?", o: ["Silent treatment", "Snappy one-liners", "Whiny & dramatic", "I just eat and fix it"] },
+  { id: 32, cat: "niche", q: "My ultimate comfort movie?", o: ["Something nostalgic", "Rom-com trash", "Action with explosions", "Documentary weirdly"] },
+];
+
+// ---------- APP STATE ----------
+let appState = {
+  mode: null,               // 'creator' or 'taker'
+  creatorName: "",
+  selectedCats: new Set(["deep", "quirky", "habit", "romance", "niche"]), // default include (adult optional)
+  questionCount: 12,
+  selectedQuestions: [],    // actual question objects
+  creatorAnswers: {},       // map qid -> optionIndex
+  currentIdx: 0,
+  // taker state
+  takerAnswers: {},
+  quizPayload: null,        // { n, q: [ids], a: {} }
+};
+
+// helpers
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function filterQuestionsByCats(catsSet, count) {
+  let filtered = QUESTION_BANK.filter(q => catsSet.has(q.cat));
+  if (filtered.length < count) count = filtered.length;
+  return shuffleArray([...filtered]).slice(0, count);
+}
+
+function encodeShareData(data) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function decodeShareData(encoded) {
+  try {
+    return JSON.parse(decodeURIComponent(escape(atob(encoded))));
+  } catch(e) { return null; }
+}
+
+function buildShareUrl() {
+  const data = {
+    n: appState.creatorName,
+    q: appState.selectedQuestions.map(q => q.id),
+    a: appState.creatorAnswers
+  };
+  const hash = '#quiz=' + encodeShareData(data);
+  return window.location.href.split('#')[0] + hash;
+}
+
+// UI helpers
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() { showScreen('homeScreen'); }
+
+// ----- CATEGORY UI -----
+const CAT_LIST = [
+  { id: "deep", label: "🌙 Deep", adult: false },
+  { id: "habit", label: "☕ Daily", adult: false },
+  { id: "quirky", label: "🌀 Quirky", adult: false },
+  { id: "romance", label: "🌹 Romance", adult: false },
+  { id: "niche", label: "🎯 Niche/Hot takes", adult: false },
+  { id: "adult", label: "🔥 Adult", adult: true }
+];
+
+function renderCategoryChips() {
+  const container = document.getElementById("catContainer");
+  if (!container) return;
+  container.innerHTML = "";
+  CAT_LIST.forEach(cat => {
+    const chip = document.createElement("div");
+    chip.className = `cat-chip ${appState.selectedCats.has(cat.id) ? 'active' : ''} ${cat.adult ? 'adult' : ''}`;
+    chip.textContent = cat.label;
+    chip.onclick = (e) => {
+      e.stopPropagation();
+      if (appState.selectedCats.has(cat.id)) {
+        if (appState.selectedCats.size <= 2) return;
+        appState.selectedCats.delete(cat.id);
+      } else {
+        appState.selectedCats.add(cat.id);
+      }
+      renderCategoryChips();
+    };
+    container.appendChild(chip);
+  });
+}
+
+function renderCountButtons() {
+  const group = document.getElementById("countGroup");
+  if (!group) return;
+  group.innerHTML = "";
+  [8, 12, 16, 20].forEach(cnt => {
+    const btn = document.createElement("div");
+    btn.className = `count-pill ${appState.questionCount === cnt ? 'active' : ''}`;
+    btn.textContent = cnt;
+    btn.onclick = () => {
+      appState.questionCount = cnt;
+      renderCountButtons();
+    };
+    group.appendChild(btn);
+  });
+}
+
+// Creator setup + start answering
+function showCreatorSetup() {
+  renderCategoryChips();
+  renderCountButtons();
+  showScreen("setupScreen");
+}
+
+function startCreatingQuiz() {
+  const nameInput = document.getElementById("creatorNameInput");
+  const name = nameInput.value.trim();
+  if (name === "") {
+    nameInput.style.borderColor = "#c47a6b";
+    setTimeout(() => nameInput.style.borderColor = "", 1200);
+    return;
+  }
+  if (appState.selectedCats.size < 2) {
+    alert("Pick at least 2 categories – more fun that way.");
+    return;
+  }
+  appState.creatorName = name;
+  // generate fresh questions
+  let pool = filterQuestionsByCats(appState.selectedCats, appState.questionCount);
+  if (pool.length < 3) pool = filterQuestionsByCats(new Set(["deep", "quirky"]), 8);
+  appState.selectedQuestions = pool;
+  appState.creatorAnswers = {};
+  appState.currentIdx = 0;
+  appState.mode = "creator";
+  renderCreatorScreen();
+  showScreen("creatorQuizScreen");
+}
+
+function renderCreatorScreen() {
+  const qlist = appState.selectedQuestions;
+  const idx = appState.currentIdx;
+  if (idx >= qlist.length) {
+    finishCreatorQuiz();
+    return;
+  }
+  const q = qlist[idx];
+  document.getElementById("creatorCounter").innerHTML = `question ${idx+1} / ${qlist.length}`;
+  const percent = (idx / qlist.length) * 100;
+  document.getElementById("creatorProgress").style.width = percent + "%";
+  document.getElementById("creatorQuestion").innerHTML = q.q;
+  const optsDiv = document.getElementById("creatorOptions");
+  optsDiv.innerHTML = "";
+  q.o.forEach((opt, optIdx) => {
+    const optBtn = document.createElement("div");
+    optBtn.className = `opt ${appState.creatorAnswers[q.id] === optIdx ? 'selected' : ''}`;
+    optBtn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65+optIdx)}</span><span>${opt}</span>`;
+    optBtn.onclick = () => {
+      appState.creatorAnswers[q.id] = optIdx;
+      renderCreatorScreen(); // re-render selection & proceed
+      setTimeout(() => {
+        appState.currentIdx++;
+        renderCreatorScreen();
+      }, 280);
+    };
+    optsDiv.appendChild(optBtn);
+  });
+  // dots
+  const dotsDiv = document.getElementById("creatorDots");
+  dotsDiv.innerHTML = "";
+  qlist.forEach((_, i) => {
+    const dot = document.createElement("div");
+    dot.className = `dot ${i === idx ? 'active' : ''} ${appState.creatorAnswers[qlist[i].id] !== undefined ? 'done' : ''}`;
+    dotsDiv.appendChild(dot);
+  });
+}
+
+function skipCreatorQuestion() {
+  if (appState.currentIdx < appState.selectedQuestions.length - 1) {
+    appState.currentIdx++;
+    renderCreatorScreen();
+  } else {
+    finishCreatorQuiz();
+  }
+}
+
+function finishCreatorQuiz() {
+  // filter out unanswered questions
+  const answeredQs = appState.selectedQuestions.filter(q => appState.creatorAnswers[q.id] !== undefined);
+  if (answeredQs.length < 3) {
+    alert("Please answer at least 3 questions before sharing ♥");
+    return;
+  }
+  appState.selectedQuestions = answeredQs;
+  // rebuild share UI
+  const shareLink = buildShareUrl();
+  document.getElementById("shareLinkBox").innerText = shareLink;
+  const previewDiv = document.getElementById("answersPreview");
+  previewDiv.innerHTML = "";
+  appState.selectedQuestions.forEach(q => {
+    const ansIdx = appState.creatorAnswers[q.id];
+    const ansText = q.o[ansIdx];
+    const row = document.createElement("div");
+    row.innerHTML = `<div style="font-weight:500;">❝ ${q.q} ❞</div><div style="color:#e0bc6c;">→ ${ansText}</div><div style="border-bottom:1px solid #2e2a24; margin:8px 0;"></div>`;
+    previewDiv.appendChild(row);
+  });
+  const copyBtn = document.getElementById("copyShareBtn");
+  copyBtn.onclick = () => {
+    navigator.clipboard.writeText(shareLink).then(() => {
+      copyBtn.innerText = "✓ Copied!";
+      setTimeout(() => copyBtn.innerText = "📋 Copy link", 2000);
+    }).catch(() => alert("Manual copy: " + shareLink));
+  };
+  showScreen("shareScreen");
+}
+
+function resetAndReanswer() {
+  appState.creatorAnswers = {};
+  appState.currentIdx = 0;
+  renderCreatorScreen();
+  showScreen("creatorQuizScreen");
+}
+
+// --------- TAKER FLOW ---------
+function loadQuizFromHash() {
+  const hash = window.location.hash;
+  if (hash.startsWith("#quiz=")) {
+    const encoded = hash.slice(6);
+    const data = decodeShareData(encoded);
+    if (data && data.n && data.q && data.a) {
+      appState.quizPayload = data;
+      appState.mode = "taker";
+      document.getElementById("targetNameLand").innerText = data.n;
+      document.getElementById("takerLandSub").innerHTML = `${data.n} answered ${data.q.length} questions. Pick what THEY would say. No peeking.`;
+      showScreen("takerLanding");
+      return true;
+    }
+  }
+  return false;
+}
+
+function startTakerFlow() {
+  if (!appState.quizPayload) return;
+  appState.takerAnswers = {};
+  appState.currentIdx = 0;
+  const qIds = appState.quizPayload.q;
+  // retrieve full question objects
+  const fullQs = qIds.map(id => QUESTION_BANK.find(q => q.id === id)).filter(Boolean);
+  appState.selectedQuestions = fullQs;
+  document.getElementById("takerAvatar").innerText = appState.quizPayload.n.slice(0,2).toUpperCase();
+  document.getElementById("takerQuizName").innerHTML = appState.quizPayload.n;
+  renderTakerScreen();
+  showScreen("takerQuizScreen");
+}
+
+function renderTakerScreen() {
+  const qlist = appState.selectedQuestions;
+  const idx = appState.currentIdx;
+  if (idx >= qlist.length) {
+    computeTakerResults();
+    return;
+  }
+  const q = qlist[idx];
+  document.getElementById("takerProgress").style.width = ((idx / qlist.length) * 100) + "%";
+  document.getElementById("takerQuestion").innerHTML = q.q;
+  const optsDiv = document.getElementById("takerOptions");
+  optsDiv.innerHTML = "";
+  q.o.forEach((opt, optIdx) => {
+    const optBtn = document.createElement("div");
+    optBtn.className = "opt";
+    optBtn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65+optIdx)}</span><span>${opt}</span>`;
+    optBtn.onclick = () => {
+      // disable after click
+      appState.takerAnswers[q.id] = optIdx;
+      const correctIdx = appState.quizPayload.a[q.id];
+      // show correct/wrong highlight
+      const allOpts = optsDiv.querySelectorAll(".opt");
+      allOpts.forEach((btn, i) => {
+        btn.onclick = null;
+        if (i === correctIdx) btn.classList.add("correct");
+        if (i === optIdx && optIdx !== correctIdx) btn.classList.add("wrong");
+      });
+      setTimeout(() => {
+        appState.currentIdx++;
+        renderTakerScreen();
+      }, 600);
+    };
+    optsDiv.appendChild(optBtn);
+  });
+  const dotsDiv = document.getElementById("takerDots");
+  dotsDiv.innerHTML = "";
+  qlist.forEach((_, i) => {
+    const dot = document.createElement("div");
+    dot.className = `dot ${i === idx ? 'active' : ''} ${appState.takerAnswers[qlist[i]?.id] !== undefined ? 'done' : ''}`;
+    dotsDiv.appendChild(dot);
+  });
+}
+
+function computeTakerResults() {
+  const qs = appState.selectedQuestions;
+  let correctCount = 0;
+  qs.forEach(q => {
+    const userChoice = appState.takerAnswers[q.id];
+    const actual = appState.quizPayload.a[q.id];
+    if (userChoice !== undefined && userChoice === actual) correctCount++;
+  });
+  const total = qs.length;
+  document.getElementById("finalScore").innerHTML = `${correctCount}/${total}`;
+  const breakdownDiv = document.getElementById("breakdownList");
+  breakdownDiv.innerHTML = `<div style="margin-bottom: 12px; font-weight:600;">📋 how it went:</div>`;
+  qs.forEach(q => {
+    const userIdx = appState.takerAnswers[q.id];
+    const correctIdx = appState.quizPayload.a[q.id];
+    const isCorrect = (userIdx === correctIdx);
+    const userAnswer = (userIdx !== undefined) ? q.o[userIdx] : "(skipped)";
+    const correctAnswer = q.o[correctIdx];
+    const itemDiv = document.createElement("div");
+    itemDiv.className = "breakdown-item";
+    itemDiv.innerHTML = `
+      <div class="bk-q">${isCorrect ? "✓" : "✗"} ${q.q}</div>
+      <div class="bk-answer">${appState.quizPayload.n} said: ${correctAnswer}</div>
+      ${!isCorrect ? `<div class="bk-miss">You guessed: ${userAnswer}</div>` : `<div class="bk-miss" style="color:#9bc2a3;">✔️ you got it</div>`}
+    `;
+    breakdownDiv.appendChild(itemDiv);
+  });
+  document.getElementById("shareResultBtn").onclick = () => {
+    const msg = `I scored ${correctCount}/${total} on "${appState.quizPayload.n}"'s quiz! 🫶 ${window.location.href}`;
+    if (navigator.share) navigator.share({ text: msg });
+    else navigator.clipboard.writeText(msg).then(() => alert("Score copied!"));
+  };
+  showScreen("resultsScreen");
+}
+
+// initial routing
+window.addEventListener("load", () => {
+  if (!loadQuizFromHash()) {
+    showScreen("homeScreen");
+  }
+});
+</script>
+</body>
+</html>
